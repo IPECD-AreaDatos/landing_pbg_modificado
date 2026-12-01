@@ -30,14 +30,32 @@ interface ChartsGridProps {
   sectorsData: SectorData[];
 }
 
+// Alias cortos para el eje X (evita que Chart.js corte los nombres largos)
+const SHORT_SECTOR_LABELS: Record<string, string> = {
+  K: 'Act. inmobiliarias y emp.',
+  A: 'Agricultura y ganadería',
+  G: 'Comercio mayorista y min.',
+  L: 'Adm. gubernamental',
+  D: 'Industria manufacturera',
+  I: 'Transporte y comunic.',
+  E: 'Electricidad, gas y agua',
+  H: 'Hotelería y restaurantes',
+  N: 'Serv. sociales y de salud',
+  O: 'Serv. comunitarios y pers.',
+  J: 'Intermediación financiera',
+  C: 'Minas y canteras',
+};
+
 export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridProps) {
-  // Verificar que los datos sean arrays válidos
   if (!Array.isArray(evolutionData) || !Array.isArray(sectorsData)) {
     console.error('ChartsGrid: Invalid data props', { evolutionData, sectorsData });
     return null;
   }
 
-  // Verificar que tenemos datos válidos
+  // Año dinámico tomado de los datos (con fallback al último año de la serie)
+  const latestYear =
+    sectorsData[0]?.year ??
+    (evolutionData.length > 0 ? Math.max(...evolutionData.map(d => d.year)) : new Date().getFullYear());
 
   // Configuración del gráfico de evolución del PBG
   const evolutionChartData = {
@@ -45,7 +63,7 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
     datasets: [
       {
         label: 'PBG Total (Miles de millones)',
-        data: evolutionData.map(item => item.value), // Valor completo tal como viene de la base
+        data: evolutionData.map(item => item.value),
         borderColor: 'rgb(34, 197, 94)',
         backgroundColor: 'rgba(34, 197, 94, 0.1)',
         tension: 0.4,
@@ -74,21 +92,21 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
         },
       },
       title: {
-        display: false, // Removemos el título interno ya que lo ponemos arriba
+        display: false,
       },
       tooltip: {
         callbacks: {
-          label: function(context: any) {
-            const valueInMillions = (context.parsed.y / 1000000);
+          label: function (context: any) {
+            const valueInMillions = context.parsed.y / 1000000;
             const valueComplete = context.parsed.y.toLocaleString('es-AR');
             return [
               `${context.dataset.label}: $${valueInMillions.toFixed(2)}M`,
               `Valor completo: $${valueComplete}`,
-              `Año: ${context.label}`
+              `Año: ${context.label}`,
             ];
-          }
-        }
-      }
+          },
+        },
+      },
     },
     scales: {
       y: {
@@ -100,10 +118,10 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
           font: {
             size: 10,
           },
-          callback: function(value: any) {
+          callback: function (value: any) {
             return `$${(value / 1000000).toFixed(2)}M`;
-          }
-        }
+          },
+        },
       },
       x: {
         grid: {
@@ -115,23 +133,23 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
           },
           maxRotation: 75,
           minRotation: 30,
-        }
-      }
+        },
+      },
     },
   };
 
   // Configuración del gráfico de sectores (todas las categorías principales)
   const allSectors = sectorsData
     .filter(sector => sector.code !== 'T' && sector.code !== 'PBG')
-    .sort((a, b) => b.value - a.value); // Ordenar por porcentaje de participación (value es el %)
+    .sort((a, b) => b.value - a.value);
 
   const sectorsChartData = {
-    labels: allSectors.map(sector => sector.sector),
+    labels: allSectors.map(sector => SHORT_SECTOR_LABELS[sector.code] ?? sector.sector),
     datasets: [
       {
         label: 'Participación (%)',
-        data: allSectors.map(sector => sector.value), // value ya es el porcentaje
-        backgroundColor: '#22c55e', // Verde uniforme como en tu imagen
+        data: allSectors.map(sector => sector.value),
+        backgroundColor: '#22c55e',
         borderColor: '#16a34a',
         borderWidth: 1,
         borderRadius: 4,
@@ -144,10 +162,10 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        display: false, // Ocultar leyenda para el gráfico de barras
+        display: false,
       },
       title: {
-        display: false, // Removemos título interno
+        display: false,
       },
       subtitle: {
         display: true,
@@ -159,20 +177,25 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
       },
       tooltip: {
         callbacks: {
-          label: function(context: any) {
+          // Muestra el nombre completo del sector en el encabezado del tooltip
+          title: function (context: any) {
+            const index = context[0]?.dataIndex;
+            return index !== undefined ? allSectors[index]?.sector : '';
+          },
+          label: function (context: any) {
             const sectorData = allSectors[context.dataIndex];
-            const percentage = context.parsed.y; // Este ya es el porcentaje correcto
+            const percentage = context.parsed.y;
             const valueInMillions = sectorData.value_absolute / 1000000;
             const valueComplete = sectorData.value_absolute.toLocaleString('es-AR');
             return [
               `Participación: ${percentage.toFixed(2)}%`,
               `Valor: $${valueInMillions.toFixed(2)}M`,
               `Valor completo: $${valueComplete}`,
-              `Año: 2024`
+              `Año: ${sectorData.year ?? latestYear}`,
             ];
-          }
-        }
-      }
+          },
+        },
+      },
     },
     scales: {
       y: {
@@ -181,26 +204,26 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
           font: {
             size: 10,
           },
-          callback: function(value: any) {
+          callback: function (value: any) {
             return `${Number(value).toFixed(1)}%`;
-          }
+          },
         },
         grid: {
           color: 'rgba(0, 0, 0, 0.1)',
-        }
+        },
       },
       x: {
         ticks: {
-          maxRotation: 90,
-          minRotation: 75,
+          maxRotation: 75,
+          minRotation: 45,
           font: {
-            size: 8,
-          }
+            size: 9,
+          },
         },
         grid: {
           display: false,
-        }
-      }
+        },
+      },
     },
   };
 
@@ -224,7 +247,7 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
           {/* Gráfico de Sectores */}
           <div className="bg-slate-50 rounded-xl p-4 md:p-6 shadow-md">
             <h3 className="text-lg font-semibold text-slate-700 mb-4 text-center">
-              Distribución Sectorial 2024
+              Distribución Sectorial {latestYear}
             </h3>
             <div className="h-64 md:h-80">
               <Bar data={sectorsChartData} options={sectorsOptions} />

@@ -27,7 +27,7 @@ ChartJS.register(
   Legend
 );
 
-// Lista de sectores disponibles
+// Lista completa de los 16 sectores disponibles
 const AVAILABLE_SECTORS = [
   { code: 'A', name: 'Agricultura, ganadería y silvicultura' },
   { code: 'B', name: 'Pesca' },
@@ -43,11 +43,12 @@ const AVAILABLE_SECTORS = [
   { code: 'L', name: 'Administración gubernamental' },
   { code: 'M', name: 'Enseñanza' },
   { code: 'N', name: 'Servicios sociales y de salud' },
-  { code: 'O', name: 'Servicios comunitarios, sociales y personales' }
+  { code: 'O', name: 'Servicios comunitarios, sociales y personales' },
+  { code: 'P', name: 'Servicio doméstico' },
 ];
 
 export default function SectorEvolutionInteractive() {
-  const [selectedSector, setSelectedSector] = useState('E'); // Electricidad por defecto
+  const [selectedSector, setSelectedSector] = useState('E');
   const [evolutionData, setEvolutionData] = useState<SectorEvolutionData[]>([]);
   const [statistics, setStatistics] = useState<SectorEvolutionStats | null>(null);
   const [sectorName, setSectorName] = useState('');
@@ -62,15 +63,15 @@ export default function SectorEvolutionInteractive() {
     try {
       setLoading(true);
       setError(null);
-      
+
       const response = await fetch(getApiUrl(`sectors/${sectorCode}/evolution`));
-      
+
       if (!response.ok) {
         throw new Error('Error al cargar datos de evolución');
       }
-      
+
       const data = await response.json();
-      
+
       if (data.success) {
         setEvolutionData(data.data.evolution);
         setStatistics(data.data.statistics);
@@ -92,7 +93,7 @@ export default function SectorEvolutionInteractive() {
     datasets: [
       {
         label: 'Valor (millones $ de 2004)',
-        data: evolutionData.map(item => item.value / 1000000), // Convertir a millones
+        data: evolutionData.map(item => item.value / 1000000),
         borderColor: 'rgb(34, 197, 94)',
         backgroundColor: 'rgba(34, 197, 94, 0.1)',
         tension: 0.4,
@@ -119,22 +120,22 @@ export default function SectorEvolutionInteractive() {
         },
       },
       title: {
-        display: false, // Removemos título interno
+        display: false,
       },
       tooltip: {
         callbacks: {
-          label: function(context: any) {
+          label: function (context: any) {
             const valueInMillions = context.parsed.y;
             const year = context.label;
             const actualValue = evolutionData[context.dataIndex]?.value || 0;
             return [
-              `Valor: $${valueInMillions.toFixed(1)}M`,
+              `Valor: $${valueInMillions.toFixed(2)}M`,
               `Valor completo: $${actualValue.toLocaleString('es-AR')}`,
-              `Año: ${year}`
+              `Año: ${year}`,
             ];
-          }
-        }
-      }
+          },
+        },
+      },
     },
     scales: {
       y: {
@@ -146,10 +147,11 @@ export default function SectorEvolutionInteractive() {
           font: {
             size: 10,
           },
-          callback: function(value: any) {
-            return `$${value.toFixed(1)}M`;
-          }
-        }
+          // 2 decimales para evitar etiquetas duplicadas en el eje Y
+          callback: function (value: any) {
+            return `$${Number(value).toFixed(2)}M`;
+          },
+        },
       },
       x: {
         grid: {
@@ -160,24 +162,24 @@ export default function SectorEvolutionInteractive() {
             size: typeof window !== 'undefined' && window.innerWidth < 768 ? 9 : 11,
           },
           maxRotation: typeof window !== 'undefined' && window.innerWidth < 768 ? 90 : 45,
-        }
-      }
+        },
+      },
     },
   };
 
   // Configuración del gráfico de variación YoY (barras)
   const yoyData = evolutionData.filter(item => item.yoy !== null);
-  
+
   const yoyChartData = {
     labels: yoyData.map(item => item.year.toString()),
     datasets: [
       {
         label: 'Variación YoY (%)',
         data: yoyData.map(item => item.yoy),
-        backgroundColor: yoyData.map(item => 
+        backgroundColor: yoyData.map(item =>
           item.yoy && item.yoy > 0 ? 'rgba(34, 197, 94, 0.8)' : 'rgba(239, 68, 68, 0.8)'
         ),
-        borderColor: yoyData.map(item => 
+        borderColor: yoyData.map(item =>
           item.yoy && item.yoy > 0 ? 'rgb(34, 197, 94)' : 'rgb(239, 68, 68)'
         ),
         borderWidth: 1,
@@ -199,16 +201,16 @@ export default function SectorEvolutionInteractive() {
         },
       },
       title: {
-        display: false, // Removemos título interno
+        display: false,
       },
       tooltip: {
         callbacks: {
-          label: function(context: any) {
+          label: function (context: any) {
             const yoy = context.parsed.y;
             return `${yoy > 0 ? '+' : ''}${yoy.toFixed(1)}%`;
-          }
-        }
-      }
+          },
+        },
+      },
     },
     scales: {
       y: {
@@ -220,10 +222,10 @@ export default function SectorEvolutionInteractive() {
           font: {
             size: typeof window !== 'undefined' && window.innerWidth < 768 ? 10 : 11,
           },
-          callback: function(value: any) {
+          callback: function (value: any) {
             return `${value}%`;
-          }
-        }
+          },
+        },
       },
       x: {
         grid: {
@@ -234,8 +236,8 @@ export default function SectorEvolutionInteractive() {
             size: typeof window !== 'undefined' && window.innerWidth < 768 ? 9 : 11,
           },
           maxRotation: typeof window !== 'undefined' && window.innerWidth < 768 ? 90 : 45,
-        }
-      }
+        },
+      },
     },
   };
 
@@ -275,7 +277,7 @@ export default function SectorEvolutionInteractive() {
           <p className="text-slate-600 mb-6">
             Seleccioná un sector para ver su evolución y su variación anual
           </p>
-          
+
           {/* Selector de sectores */}
           <div className="max-w-2xl mx-auto">
             <label htmlFor="sector-select" className="block text-sm font-medium text-slate-700 mb-2">
@@ -286,7 +288,7 @@ export default function SectorEvolutionInteractive() {
                 id="sector-select"
                 value={selectedSector}
                 onChange={(e) => setSelectedSector(e.target.value)}
-                className="w-full px-4 py-4 text-base md:text-lg border-2 border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 bg-white shadow-sm font-medium text-slate-800 cursor-pointer hover:border-slate-400 transition-colors"
+                className="w-full px-4 py-4 pr-10 appearance-none text-base md:text-lg border-2 border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 bg-white shadow-sm font-medium text-slate-800 cursor-pointer hover:border-slate-400 transition-colors"
               >
                 {AVAILABLE_SECTORS.map(sector => (
                   <option key={sector.code} value={sector.code}>
@@ -308,26 +310,26 @@ export default function SectorEvolutionInteractive() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
             <div className="bg-slate-50 rounded-lg p-4 text-center">
               <div className="text-2xl font-bold text-green-600">
-                ${(statistics.last_value / 1000000).toFixed(1)}M
+                ${(statistics.last_value / 1000000).toFixed(2)}M
               </div>
               <div className="text-sm text-slate-600">Valor {statistics.max_year}</div>
             </div>
             <div className="bg-slate-50 rounded-lg p-4 text-center">
               <div className={`text-2xl font-bold ${statistics.total_growth_percentage >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                {statistics.total_growth_percentage >= 0 ? '+' : ''}{statistics.total_growth_percentage.toFixed(1)}%
+                {statistics.total_growth_percentage >= 0 ? '+' : ''}
+                {statistics.total_growth_percentage.toFixed(1)}%
               </div>
               <div className="text-sm text-slate-600">Crecimiento total</div>
             </div>
             <div className="bg-slate-50 rounded-lg p-4 text-center">
               <div className={`text-2xl font-bold ${statistics.cagr >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                {statistics.cagr >= 0 ? '+' : ''}{statistics.cagr.toFixed(1)}%
+                {statistics.cagr >= 0 ? '+' : ''}
+                {statistics.cagr.toFixed(1)}%
               </div>
               <div className="text-sm text-slate-600">CAGR anual</div>
             </div>
             <div className="bg-slate-50 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-slate-800">
-                {statistics.years_span}
-              </div>
+              <div className="text-2xl font-bold text-slate-800">{statistics.years_span}</div>
               <div className="text-sm text-slate-600">años de datos</div>
             </div>
           </div>
@@ -359,7 +361,7 @@ export default function SectorEvolutionInteractive() {
         {/* Nota explicativa */}
         <div className="mt-6 text-center">
           <p className="text-sm text-slate-500">
-            * Valores en millones de pesos a precios constantes de 2004. La variación anual es interanual (YoY).
+            * Valores en millones de pesos a precios constantes de 2004. La variación anual es interanual (YoY). Los datos correspondientes a 2023, 2024 y 2025 son de carácter provisorio.
           </p>
         </div>
       </div>

@@ -45,6 +45,8 @@ NEXT_PUBLIC_API_URL=https://tu-api.com/api
 
 ```bash
 npm install
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
+
 npm run dev
 ```
 

@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import Image from 'next/image';
 import { ExternalLink, Mail, MapPin, Calendar } from 'lucide-react';
 import logoPlumaBlanca from '@/../public/logo_pluma_blanca.png';
@@ -69,7 +68,10 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-slate-300">
               <li>Precios constantes base 2004</li>
               <li>Actualización anual</li>
-              <li>17 sectores económicos</li>
+              <li>16 sectores económicos + PBG total</li>
+              <li className="text-xs text-slate-400 pt-1">
+                * Datos 2023–2025 de carácter provisorio
+              </li>
             </ul>
           </div>
         </div>
