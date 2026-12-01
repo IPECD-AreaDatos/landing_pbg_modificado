@@ -30,7 +30,6 @@ interface ChartsGridProps {
   sectorsData: SectorData[];
 }
 
-// Alias cortos para el eje X (evita que Chart.js corte los nombres largos)
 const SHORT_SECTOR_LABELS: Record<string, string> = {
   K: 'Act. inmobiliarias y emp.',
   A: 'Agricultura y ganadería',
@@ -52,23 +51,22 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
     return null;
   }
 
-  // Año dinámico tomado de los datos (con fallback al último año de la serie)
   const latestYear =
     sectorsData[0]?.year ??
     (evolutionData.length > 0 ? Math.max(...evolutionData.map(d => d.year)) : new Date().getFullYear());
 
-  // Configuración del gráfico de evolución del PBG
+  // Gráfico de evolución del PBG en verde esmeralda institucional (#10b981)
   const evolutionChartData = {
     labels: evolutionData.map(item => item.year.toString()),
     datasets: [
       {
         label: 'PBG Total (Miles de millones)',
         data: evolutionData.map(item => item.value),
-        borderColor: 'rgb(34, 197, 94)',
-        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+        borderColor: '#10b981',
+        backgroundColor: 'rgba(16, 185, 129, 0.12)',
         tension: 0.4,
         borderWidth: 3,
-        pointBackgroundColor: 'rgb(34, 197, 94)',
+        pointBackgroundColor: '#10b981',
         pointBorderColor: 'white',
         pointBorderWidth: 2,
         pointRadius: 6,
@@ -112,7 +110,7 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
       y: {
         beginAtZero: false,
         grid: {
-          color: 'rgba(0, 0, 0, 0.1)',
+          color: 'rgba(0, 0, 0, 0.08)',
         },
         ticks: {
           font: {
@@ -125,7 +123,7 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
       },
       x: {
         grid: {
-          color: 'rgba(0, 0, 0, 0.1)',
+          color: 'rgba(0, 0, 0, 0.08)',
         },
         ticks: {
           font: {
@@ -138,7 +136,6 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
     },
   };
 
-  // Configuración del gráfico de sectores (todas las categorías principales)
   const allSectors = sectorsData
     .filter(sector => sector.code !== 'T' && sector.code !== 'PBG')
     .sort((a, b) => b.value - a.value);
@@ -149,8 +146,8 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
       {
         label: 'Participación (%)',
         data: allSectors.map(sector => sector.value),
-        backgroundColor: '#22c55e',
-        borderColor: '#16a34a',
+        backgroundColor: '#10b981',
+        borderColor: '#059669',
         borderWidth: 1,
         borderRadius: 4,
       },
@@ -177,7 +174,6 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
       },
       tooltip: {
         callbacks: {
-          // Muestra el nombre completo del sector en el encabezado del tooltip
           title: function (context: any) {
             const index = context[0]?.dataIndex;
             return index !== undefined ? allSectors[index]?.sector : '';
@@ -209,7 +205,7 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
           },
         },
         grid: {
-          color: 'rgba(0, 0, 0, 0.1)',
+          color: 'rgba(0, 0, 0, 0.08)',
         },
       },
       x: {
@@ -235,8 +231,8 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
         </h2>
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:gap-8">
           {/* Gráfico de Evolución */}
-          <div className="bg-slate-50 rounded-xl p-4 md:p-6 shadow-md">
-            <h3 className="text-lg font-semibold text-slate-700 mb-4 text-center">
+          <div className="bg-slate-50 rounded-2xl border border-slate-200/80 p-4 md:p-6 shadow-[0_10px_28px_rgba(27,40,57,0.05)]">
+            <h3 className="text-lg font-semibold text-slate-800 mb-4 text-center">
               Evolución del PBG Total
             </h3>
             <div className="h-64 md:h-80">
@@ -245,8 +241,8 @@ export default function ChartsGrid({ evolutionData, sectorsData }: ChartsGridPro
           </div>
 
           {/* Gráfico de Sectores */}
-          <div className="bg-slate-50 rounded-xl p-4 md:p-6 shadow-md">
-            <h3 className="text-lg font-semibold text-slate-700 mb-4 text-center">
+          <div className="bg-slate-50 rounded-2xl border border-slate-200/80 p-4 md:p-6 shadow-[0_10px_28px_rgba(27,40,57,0.05)]">
+            <h3 className="text-lg font-semibold text-slate-800 mb-4 text-center">
               Distribución Sectorial {latestYear}
             </h3>
             <div className="h-64 md:h-80">
