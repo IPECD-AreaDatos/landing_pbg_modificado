@@ -14,12 +14,12 @@ export default function MetodologiaPage() {
         <ul>
           <li>Base: Precios constantes de 2004</li>
           <li>Periodicidad: Anual</li>
-          <li>Cobertura temporal: 2004-2024</li>
+          <li>Cobertura temporal: 2004–2025 (2023–2025 provisorios)</li>
           <li>Clasificación sectorial: CIIU Rev. 3</li>
         </ul>
 
         <h2>Sectores Analizados</h2>
-        <p>El PBG se desglosa en los siguientes sectores económicos:</p>
+        <p>El PBG se desglosa en los siguientes 16 sectores económicos:</p>
         <ul>
           <li>Agricultura, ganadería y silvicultura</li>
           <li>Pesca</li>
@@ -36,6 +36,7 @@ export default function MetodologiaPage() {
           <li>Enseñanza</li>
           <li>Servicios sociales y de salud</li>
           <li>Servicios comunitarios, sociales y personales</li>
+          <li>Servicio doméstico</li>
         </ul>
 
         <h2>Contacto</h2>

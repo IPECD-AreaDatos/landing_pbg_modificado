@@ -27,7 +27,6 @@ ChartJS.register(
   Legend
 );
 
-// Lista de sectores disponibles
 const AVAILABLE_SECTORS = [
   { code: 'A', name: 'Agricultura, ganadería y silvicultura' },
   { code: 'B', name: 'Pesca' },
@@ -43,11 +42,12 @@ const AVAILABLE_SECTORS = [
   { code: 'L', name: 'Administración gubernamental' },
   { code: 'M', name: 'Enseñanza' },
   { code: 'N', name: 'Servicios sociales y de salud' },
-  { code: 'O', name: 'Servicios comunitarios, sociales y personales' }
+  { code: 'O', name: 'Servicios comunitarios, sociales y personales' },
+  { code: 'P', name: 'Servicio doméstico' },
 ];
 
 export default function SectorEvolutionInteractive() {
-  const [selectedSector, setSelectedSector] = useState('E'); // Electricidad por defecto
+  const [selectedSector, setSelectedSector] = useState('E');
   const [evolutionData, setEvolutionData] = useState<SectorEvolutionData[]>([]);
   const [statistics, setStatistics] = useState<SectorEvolutionStats | null>(null);
   const [sectorName, setSectorName] = useState('');
@@ -62,15 +62,15 @@ export default function SectorEvolutionInteractive() {
     try {
       setLoading(true);
       setError(null);
-      
+
       const response = await fetch(getApiUrl(`sectors/${sectorCode}/evolution`));
-      
+
       if (!response.ok) {
         throw new Error('Error al cargar datos de evolución');
       }
-      
+
       const data = await response.json();
-      
+
       if (data.success) {
         setEvolutionData(data.data.evolution);
         setStatistics(data.data.statistics);
@@ -86,13 +86,13 @@ export default function SectorEvolutionInteractive() {
     }
   };
 
-  // Configuración del gráfico de evolución (línea)
+  // Gráfico de evolución en verde esmeralda institucional (#10b981)
   const evolutionChartData = {
     labels: evolutionData.map(item => item.year.toString()),
     datasets: [
       {
         label: 'Valor (millones $ de 2004)',
-        data: evolutionData.map(item => item.value / 1000000), // Convertir a millones
+        data: evolutionData.map(item => item.value / 1000000),
         borderColor: '#10b981',
         backgroundColor: 'rgba(16, 185, 129, 0.12)',
         tension: 0.4,
@@ -119,68 +119,69 @@ export default function SectorEvolutionInteractive() {
         },
       },
       title: {
-        display: false, // Removemos título interno
+        display: false,
       },
       tooltip: {
         callbacks: {
-          label: function(context: any) {
+          label: function (context: any) {
             const valueInMillions = context.parsed.y;
             const year = context.label;
             const actualValue = evolutionData[context.dataIndex]?.value || 0;
             return [
-              `Valor: $${valueInMillions.toFixed(1)}M`,
+              `Valor: $${valueInMillions.toFixed(2)}M`,
               `Valor completo: $${actualValue.toLocaleString('es-AR')}`,
-              `Año: ${year}`
+              `Año: ${year}`,
             ];
-          }
-        }
-      }
+          },
+        },
+      },
     },
     scales: {
       y: {
         beginAtZero: false,
         grid: {
-          color: 'rgba(0, 0, 0, 0.1)',
+          color: 'rgba(0, 0, 0, 0.08)',
         },
         ticks: {
           font: {
             size: 10,
           },
-          callback: function(value: any) {
-            return `$${value.toFixed(1)}M`;
-          }
-        }
+          callback: function (value: any) {
+            return `$${Number(value).toFixed(2)}M`;
+          },
+        },
       },
       x: {
         grid: {
-          color: 'rgba(0, 0, 0, 0.1)',
+          color: 'rgba(0, 0, 0, 0.08)',
         },
         ticks: {
           font: {
             size: typeof window !== 'undefined' && window.innerWidth < 768 ? 9 : 11,
           },
           maxRotation: typeof window !== 'undefined' && window.innerWidth < 768 ? 90 : 45,
-        }
-      }
+        },
+      },
     },
   };
 
-  // Configuración del gráfico de variación YoY (barras)
+  // Gráfico de variación YoY con verde esmeralda (#10b981) y rojo institucional
   const yoyData = evolutionData.filter(item => item.yoy !== null);
-  
+
   const yoyChartData = {
     labels: yoyData.map(item => item.year.toString()),
     datasets: [
       {
         label: 'Variación YoY (%)',
         data: yoyData.map(item => item.yoy),
-        backgroundColor: yoyData.map(item => 
+        backgroundColor: yoyData.map(item =>
           item.yoy && item.yoy > 0 ? 'rgba(16, 185, 129, 0.85)' : 'rgba(239, 68, 68, 0.8)'
         ),
-        borderColor: yoyData.map(item => 
-          item.yoy && item.yoy > 0 ? '#10b981' : 'rgb(239, 68, 68)'
+        borderColor: yoyData.map(item =>
+          item.yoy && item.yoy > 0 ? '#059669' : 'rgb(239, 68, 68)'
         ),
         borderWidth: 1,
+        borderRadius: 3,
       },
     ],
   };
@@ -199,43 +200,43 @@ export default function SectorEvolutionInteractive() {
         },
       },
       title: {
-        display: false, // Removemos título interno
+        display: false,
       },
       tooltip: {
         callbacks: {
-          label: function(context: any) {
+          label: function (context: any) {
             const yoy = context.parsed.y;
             return `${yoy > 0 ? '+' : ''}${yoy.toFixed(1)}%`;
-          }
-        }
-      }
+          },
+        },
+      },
     },
     scales: {
       y: {
         beginAtZero: true,
         grid: {
-          color: 'rgba(0, 0, 0, 0.1)',
+          color: 'rgba(0, 0, 0, 0.08)',
         },
         ticks: {
           font: {
             size: typeof window !== 'undefined' && window.innerWidth < 768 ? 10 : 11,
           },
-          callback: function(value: any) {
+          callback: function (value: any) {
             return `${value}%`;
-          }
-        }
+          },
+        },
       },
       x: {
         grid: {
-          color: 'rgba(0, 0, 0, 0.1)',
+          color: 'rgba(0, 0, 0, 0.08)',
         },
         ticks: {
           font: {
             size: typeof window !== 'undefined' && window.innerWidth < 768 ? 9 : 11,
           },
           maxRotation: typeof window !== 'undefined' && window.innerWidth < 768 ? 90 : 45,
-        }
-      }
+        },
+      },
     },
   };
 
@@ -275,8 +276,8 @@ export default function SectorEvolutionInteractive() {
           <p className="text-slate-600 mb-6">
             Seleccioná un sector para ver su evolución y su variación anual
           </p>
-          
-          {/* Selector de sectores */}
+
+          {/* Selector de sectores sin doble flecha */}
           <div className="max-w-2xl mx-auto">
             <label htmlFor="sector-select" className="block text-sm font-medium text-slate-700 mb-2">
               Seleccionar sector económico:
@@ -286,7 +287,7 @@ export default function SectorEvolutionInteractive() {
                 id="sector-select"
                 value={selectedSector}
                 onChange={(e) => setSelectedSector(e.target.value)}
-                className="w-full px-4 py-4 text-base md:text-lg border-2 border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white shadow-sm font-medium text-slate-800 cursor-pointer hover:border-slate-400 transition-colors"
+                className="w-full px-4 py-4 pr-10 appearance-none text-base md:text-lg border-2 border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white shadow-sm font-medium text-slate-800 cursor-pointer hover:border-slate-400 transition-colors"
               >
                 {AVAILABLE_SECTORS.map(sector => (
                   <option key={sector.code} value={sector.code}>
@@ -294,8 +295,8 @@ export default function SectorEvolutionInteractive() {
                   </option>
                 ))}
               </select>
-              <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="absolute inset-y-0 right-0 flex items-center pr-3.5 pointer-events-none">
+                <svg className="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </div>
@@ -306,26 +307,28 @@ export default function SectorEvolutionInteractive() {
         {/* Estadísticas rápidas */}
         {statistics && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
               <div className="text-2xl font-bold text-emerald-700">
-                ${(statistics.last_value / 1000000).toFixed(1)}M
+                ${(statistics.last_value / 1000000).toFixed(2)}M
               </div>
               <div className="text-sm text-slate-600">Valor {statistics.max_year}</div>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
               <div className={`text-2xl font-bold ${statistics.total_growth_percentage >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>
-                {statistics.total_growth_percentage >= 0 ? '+' : ''}{statistics.total_growth_percentage.toFixed(1)}%
+                {statistics.total_growth_percentage >= 0 ? '+' : ''}
+                {statistics.total_growth_percentage.toFixed(1)}%
               </div>
               <div className="text-sm text-slate-600">Crecimiento total</div>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
               <div className={`text-2xl font-bold ${statistics.cagr >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>
-                {statistics.cagr >= 0 ? '+' : ''}{statistics.cagr.toFixed(1)}%
+                {statistics.cagr >= 0 ? '+' : ''}
+                {statistics.cagr.toFixed(1)}%
               </div>
               <div className="text-sm text-slate-600">CAGR anual</div>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
-              <div className="text-2xl font-bold text-slate-800">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
+              <div className="text-2xl font-bold text-slate-900">
                 {statistics.years_span}
               </div>
               <div className="text-sm text-slate-600">años de datos</div>
@@ -336,8 +339,8 @@ export default function SectorEvolutionInteractive() {
         {/* Gráficos */}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:gap-8">
           {/* Gráfico de evolución */}
-          <div className="bg-white rounded-2xl shadow-[0_16px_40px_rgba(27,40,57,0.07)] border border-slate-200 p-4 md:p-6">
-            <h3 className="text-lg font-semibold text-slate-700 mb-4 text-center">
+          <div className="bg-slate-50 rounded-2xl shadow-[0_10px_28px_rgba(27,40,57,0.05)] border border-slate-200/80 p-4 md:p-6">
+            <h3 className="text-lg font-semibold text-slate-800 mb-4 text-center">
               Evolución del valor (millones $ de 2004)
             </h3>
             <div style={{ height: '300px' }} className="md:h-96">
@@ -346,8 +349,8 @@ export default function SectorEvolutionInteractive() {
           </div>
 
           {/* Gráfico de variación YoY */}
-          <div className="bg-white rounded-2xl shadow-[0_16px_40px_rgba(27,40,57,0.07)] border border-slate-200 p-4 md:p-6">
-            <h3 className="text-lg font-semibold text-slate-700 mb-4 text-center">
+          <div className="bg-slate-50 rounded-2xl shadow-[0_10px_28px_rgba(27,40,57,0.05)] border border-slate-200/80 p-4 md:p-6">
+            <h3 className="text-lg font-semibold text-slate-800 mb-4 text-center">
               Variación interanual (%)
             </h3>
             <div style={{ height: '300px' }} className="md:h-96">
@@ -359,7 +362,7 @@ export default function SectorEvolutionInteractive() {
         {/* Nota explicativa */}
         <div className="mt-6 text-center">
           <p className="text-sm text-slate-500">
-            * Valores en millones de pesos a precios constantes de 2004. La variación anual es interanual (YoY).
+            * Valores en millones de pesos a precios constantes de 2004. La variación anual es interanual (YoY). Los datos correspondientes a 2023, 2024 y 2025 son de carácter provisorio.
           </p>
         </div>
       </div>

@@ -11,8 +11,7 @@ interface SectorsGridProps {
 
 export default function SectorsGrid({ sectors }: SectorsGridProps) {
   const [expandedSector, setExpandedSector] = useState<{ code: string; name: string; data: SectorData } | null>(null);
-  
-  // Verificar que sectors sea un array válido
+
   if (!Array.isArray(sectors)) {
     console.error('SectorsGrid: sectors prop is not an array', sectors);
     return null;
@@ -26,7 +25,6 @@ export default function SectorsGrid({ sectors }: SectorsGridProps) {
     setExpandedSector(null);
   };
 
-  // Filtrar y ordenar sectores (excluir el total)
   const sortedSectors = sectors
     .filter(sector => sector.code !== 'T')
     .sort((a, b) => (b.value_absolute || 0) - (a.value_absolute || 0));
@@ -62,11 +60,11 @@ export default function SectorsGrid({ sectors }: SectorsGridProps) {
               <div className="h-full rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_10px_28px_rgba(27,40,57,0.05)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-emerald-300 group-hover:shadow-xl">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded">
+                    <div className="flex items-center gap-2 mb-2.5">
+                      <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md">
                         #{index + 1}
                       </span>
-                      <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded">
+                      <span className="text-xs font-bold text-white bg-slate-900 group-hover:bg-emerald-700 transition-colors px-2.5 py-1 rounded-md">
                         {sector.code}
                       </span>
                     </div>
@@ -75,7 +73,7 @@ export default function SectorsGrid({ sectors }: SectorsGridProps) {
                     </h3>
                   </div>
                 </div>
-                
+
                 <div className="space-y-3">
                   {/* Participación */}
                   <div>
@@ -86,7 +84,7 @@ export default function SectorsGrid({ sectors }: SectorsGridProps) {
                       </span>
                     </div>
                     <div className="w-full bg-slate-200 rounded-full h-2">
-                      <div 
+                      <div
                         className="bg-emerald-500 h-2 rounded-full transition-all duration-500"
                         style={{ width: `${Math.min(100, typeof sector.value === 'number' ? sector.value : 0)}%` }}
                       />
@@ -108,7 +106,8 @@ export default function SectorsGrid({ sectors }: SectorsGridProps) {
                       <div className="flex items-center gap-1">
                         {getVariationIcon(sector.yoy)}
                         <span className={`text-sm font-semibold ${getVariationColor(sector.yoy)}`}>
-                          {sector.yoy && sector.yoy > 0 ? '+' : ''}{typeof sector.yoy === 'number' ? sector.yoy.toFixed(1) : '0.0'}%
+                          {sector.yoy && sector.yoy > 0 ? '+' : ''}
+                          {typeof sector.yoy === 'number' ? sector.yoy.toFixed(1) : '0.0'}%
                         </span>
                       </div>
                     </div>
